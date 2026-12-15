@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>OGA AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#0f0a1e;color:#fff;height:100vh;display:flex;flex-direction:column}
+.top{background:#7b2ff7;padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
+.top b{font-size:20px}
+.top button{background:#25D366;color:#000;border:none;padding:8px 12px;border-radius:20px;font-weight:bold}
+.trial{background:#25D366;color:#000;text-align:center;padding:5px;font-size:13px;font-weight:bold}
+.bar{background:#1a1233;padding:8px;display:flex;gap:6px}
+.bar select{flex:1;padding:9px;border-radius:20px;border:none;background:#fff}
+.bar button{border:none;padding:9px 10px;border-radius:20px;background:#2a1a55;color:#fff}
+.bar button.active{background:#25D366;color:#000;font-weight:bold}
+.speedBar{background:#1a1233;padding:6px 8px;display:flex;gap:6px;align-items:center;justify-content:center;font-size:13px}
+.speedBar button{background:#FCD116;color:#000;border:none;padding:7px 10px;border-radius:20px;font-weight:bold}
+.musicBar{background:#2a1a55;padding:8px;display:flex;gap:6px;align-items:center}
+.musicBar input{flex:1;padding:10px;border-radius:20px;border:none;font-size:14px}
+.musicBar button{background:#ff0066;color:#fff;border:none;padding:10px 14px;border-radius:20px;font-weight:bold}
+#musicPlayer{display:none;background:#1a1233;padding:10px;text-align:center;border-top:2px solid #ff0066}
+#musicPlayer img{width:60px;height:60px;border-radius:10px}
+#musicPlayer audio{width:100%;margin-top:6px}
+#chat{flex:1;overflow-y:auto;padding:12px;background:#0f0a1e}
+.msg{max-width:85%;padding:10px 12px;border-radius:16px;margin:6px 0;line-height:1.4;font-size:15px;white-space:pre-wrap}
+.user{background:#7b2ff7;margin-left:auto;border-bottom-right-radius:4px}
+.ai{background:#1e2a22;border:1px solid #25D366;border-bottom-left-radius:4px}
+.word-highlight{background:#FCD116!important;color:#000!important;padding:2px 6px;border-radius:6px;font-weight:bold}
+.bottom{background:#1a1233;padding:10px;display:flex;gap:6px;align-items:center}
+.bottom input{flex:1;padding:12px;border-radius:25px;border:none;font-size:15px}
+.send{background:#25D366;border:none;width:48px;height:48px;border-radius:50%;font-size:20px}
+.mic{background:#7b2ff7;border:none;width:48px;height:48px;border-radius:50%;font-size:20px;color:#fff}
+#proModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:99;align-items:center;justify-content:center;padding:15px}
+.proBox{background:#fff;color:#000;width:100%;max-width:380px;border-radius:20px;padding:18px;text-align:center;max-height:90vh;overflow-y:auto}
+.proBox h2{color:#7b2ff7;margin:0}
+.proBox input{width:100%;padding:12px;margin:7px 0;border-radius:10px;border:1px solid #ddd}
+.proBox button{width:100%;padding:13px;border:none;border-radius:12px;font-weight:bold;margin-top:6px}
+.payBtn{background:#25D366}
+.closeBtn{background:#eee}
+.preview{width:100%;border-radius:10px;margin-top:8px;display:none}
+</style>
+</head>
+<body>
+<div class="top"><b>👑 OGA AI</b><button onclick="openPro()">⭐ PRO - 20 GHS</button></div>
+<div class="trial" id="trialBar">🎁 FREE TRIAL: 3 DAYS LEFT - Try OGA AI!</div>
+<div class="bar">
+<select id="lang">
+<option value="twi">Twi / Akan</option>
+<option value="fantse">Fantse</option>
+<option value="english">English</option>
+<option value="ewe">Ewe</option>
+<option value="ga">Ga</option>
+<option value="gonja">Gonja</option>
+<option value="hausa">Hausa</option>
+<option value="dagbani">Dagbani</option>
+<option value="frafra">Frafra</option>
+<option value="nzema">Nzema</option>
+<option value="bono">Bono</option>
+<option value="french">French</option>
+<option value="spanish">Spanish</option>
+<option value="arabic">Arabic</option>
+<option value="chinese">Chinese</option>
+<option value="portuguese">Portuguese</option>
+<option value="german">German</option>
+</select>
+<button id="btnMale" class="active" onclick="setVoice('male')">👨</button>
+<button id="btnFemale" onclick="setVoice('female')">👩</button>
+<button id="btnChild" onclick="setVoice('child')">👶</button>
+</div>
+<div class="speedBar"><span>🗣️ Voice Speed:</span><button id="speedBtn" onclick="toggleSpeed()">⚡ MEDIUM (0.85) - Fast Small + Slow Small</button><button onclick="stopSpeak()" style="background:#ff4444;color:#fff">⏹️ Stop</button></div>
+<div class="musicBar"><input id="musicInput" placeholder="🎵 Type song - e.g. Sarkodie Adonai..."><button onclick="playMusic()">▶ PLAY</button></div>
+<div id="musicPlayer"><img id="musicImg" src=""><div id="musicTitle" style="font-weight:bold;margin:4px 0"></div><div id="musicArtist" style="font-size:13px;color:#aaa"></div><audio id="musicAudio" controls autoplay></audio><div style="margin-top:6px"><a id="ytLink" href="#" target="_blank" style="color:#ff0066;font-weight:bold">▶ Watch Full Song on YouTube</a> | <button onclick="closeMusic()" style="background:#444;color:#fff;border:none;padding:5px 10px;border-radius:10px">Close ✕</button></div></div>
+<div id="chat"><div class="msg ai">👑 Maakye! I be OGA AI - like Meta AI + ChatGPT! I fit speak, solve UNIVERSITY maths, SING + PLAY MUSIC 🎵, write essay! You get 3 DAYS FREE! Try me! Type "Play Sarkodie" to play music!</div></div>
+<div class="bottom"><input id="userInput" placeholder="Ask OGA AI... or Play music..."><button class="mic" onclick="speakLast()">🔊</button><button class="send" onclick="sendMsg()">➤</button></div>
+<div id="proModal"><div class="proBox"><h2>⭐ OGA AI PRO</h2><p id="proMsg">Your 3 DAYS FREE don finish! 😢<br>Pay to continue using OGA AI!</p><p>20 GHS Only<br><b>MoMo: 0594363366</b><br>Francis Essah</p><p style="font-size:13px;color:#555">1. Send 20 GHS to MoMo<br>2. Enter Transaction ID<br>3. Add Screenshot<br>4. Submit</p><input id="proName" placeholder="Your Name"><input id="proTrans" placeholder="MoMo Transaction ID"><p style="text-align:left;font-size:13px;margin:2px">📸 Payment Screenshot:</p><input type="file" id="proShot" accept="image/*" onchange="previewShot(event)"><img id="shotPreview" class="preview"><button class="payBtn" onclick="submitPro()">SUBMIT - PENDING ⏳</button><div id="pendingBox" style="display:none"><p style="background:#fff3cd;padding:10px;border-radius:10px">🟡 PENDING...<br>ID: <span id="showTrans"></span></p><input id="approveCode" placeholder="Enter Approval Code"><button style="background:#7b2ff7;color:#fff" onclick="checkCode()">CHECK APPROVAL</button></div><div id="approvedBox" style="display:none"><p style="background:#d4edda;padding:10px;border-radius:10px">✅ APPROVED! Welcome <span id="showName"></span> 👑</p></div><button class="closeBtn" onclick="closePro()">Close</button></div></div>
+<script>
+var lastAI=""; var currentVoice="male"; var speedMode="medium"; var isSpeaking=false;
+function getTrialInfo(){var first=localStorage.getItem('oga_first_use'); if(!first){first=Date.now().toString(); localStorage.setItem('oga_first_use',first);} var daysPassed=Math.floor((Date.now()-parseInt(first))/(1000*60*60*24)); var daysLeft=3-daysPassed; var isApproved=localStorage.getItem('oga_status')==='approved'; return{daysPassed,daysLeft,isApproved,canUse:isApproved||daysLeft>0};}
+function updateTrialBar(){var t=getTrialInfo(); var bar=document.getElementById('trialBar'); if(t.isApproved){bar.innerText='👑 PRO UNLOCKED - Unlimited!'; bar.style.background='#7b2ff7'; bar.style.color='#fff';} else if(t.daysLeft>0){bar.innerText='🎁 FREE TRIAL: '+t.daysLeft+' DAYS LEFT - Try OGA AI!';} else{bar.innerText='🔒 FREE TRIAL FINISHED - Pay 20 GHS to Continue!'; bar.style.background='#ff4444'; bar.style.color='#fff';}}
+updateTrialBar();
+function setVoice(v){currentVoice=v; document.getElementById('btnMale').classList.remove('active'); document.getElementById('btnFemale').classList.remove('active'); document.getElementById('btnChild').classList.remove('active'); if(v=='male') document.getElementById('btnMale').classList.add('active'); if(v=='female') document.getElementById('btnFemale').classList.add('active'); if(v=='child') document.getElementById('btnChild').classList.add('active');}
+function openPro(){document.getElementById('proModal').style.display='flex'; var s=localStorage.getItem('oga_status'); if(s=='pending'){document.getElementById('pendingBox').style.display='block'; document.getElementById('showTrans').innerText=localStorage.getItem('oga_trans');} if(s=='approved'){document.getElementById('approvedBox').style.display='block'; document.getElementById('showName').innerText=localStorage.getItem('oga_name');}}
+function closePro(){document.getElementById('proModal').style.display='none';}
+function previewShot(e){var f=e.target.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(ev){var img=document.getElementById('shotPreview'); img.src=ev.target.result; img.style.display='block';}; r.readAsDataURL(f);}
+function submitPro(){var n=document.getElementById('proName').value; var t=document.getElementById('proTrans').value; var shot=document.getElementById('proShot').files.length; if(n==""||t==""){alert("Enter Name + Transaction ID");return;} if(shot==0){alert("Add Screenshot!");return;} localStorage.setItem('oga_name',n); localStorage.setItem('oga_trans',t); localStorage.setItem('oga_status','pending'); document.getElementById('pendingBox').style.display='block'; document.getElementById('showTrans').innerText=t; alert("Submitted! PENDING");}
+function checkCode(){var c=document.getElementById('approveCode').value; if(c=="OGA-2026"){localStorage.setItem('oga_status','approved'); document.getElementById('approvedBox').style.display='block'; document.getElementById('showName').innerText=localStorage.getItem('oga_name'); updateTrialBar(); alert("Approved!");} else{alert("Wrong Code!");}}
+function toggleSpeed(){if(speedMode=="medium"){speedMode="fast"; document.getElementById('speedBtn').innerText="🚀 FAST (1.05)";} else if(speedMode=="fast"){speedMode="slow"; document.getElementById('speedBtn').innerText="🐢 SLOW (0.65)";} else{speedMode="medium"; document.getElementById('speedBtn').innerText="⚡ MEDIUM (0.85) - Fast Small + Slow Small";}}
+function getRate(){if(speedMode=="slow") return 0.65; if(speedMode=="fast") return 1.05; return 0.85;}
+function getPause(){if(speedMode=="slow") return 320; if(speedMode=="fast") return 80; return 160;}
+function getPitch(){if(currentVoice=="male") return 0.6; if(currentVoice=="female") return 1.3; if(currentVoice=="child") return 1.8; return 1;}
+function stopSpeak(){isSpeaking=false; speechSynthesis.cancel();}
+async function playMusic(){var song=document.getElementById('musicInput').value; if(!song) song=document.getElementById('userInput').value; if(!song){alert("Type song name! e.g. Sarkodie Adonai"); return;} var box=document.getElementById('chat'); box.innerHTML+='<div class="msg user">🎵 Play: '+song+'</div>'; box.innerHTML+='<div class="msg ai">🎵 OGA dey find '+song+'...</div>'; try{var res=await fetch("https://itunes.apple.com/search?term="+encodeURIComponent(song)+"&media=music&limit=1"); var data=await res.json(); if(data.results && data.results.length>0){var s=data.results[0]; document.getElementById('musicPlayer').style.display='block'; document.getElementById('musicImg').src=s.artworkUrl100; document.getElementById('musicTitle').innerText=s.trackName; document.getElementById('musicArtist').innerText=s.artistName+" - "+s.collectionName; document.getElementById('musicAudio').src=s.previewUrl; document.getElementById('musicAudio').play(); document.getElementById('ytLink').href="https://www.youtube.com/results?search_query="+encodeURIComponent(s.artistName+" "+s.trackName); box.innerHTML+='<div class="msg ai">🎵 Now Playing: '+s.trackName+' - '+s.artistName+'<br>Preview 30 seconds - Click YouTube link for full song!</div>';} else{box.innerHTML+='<div class="msg ai">😢 OGA no find am for iTunes. Click YouTube link to play full song!</div>'; window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(song),"_blank");}}catch(e){window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(song),"_blank");} box.scrollTop=box.scrollHeight;}
+function closeMusic(){document.getElementById('musicPlayer').style.display='none'; document.getElementById('musicAudio').pause();}
+async function sendMsg(){var t=getTrialInfo(); if(!t.canUse){document.getElementById('proMsg').innerHTML='Your 3 DAYS FREE don finish! 😢<br>Pay 20 GHS to continue using OGA AI!'; openPro(); return;} var inp=document.getElementById('userInput'); var lang=document.getElementById('lang').value; var q=inp.value; if(q=="") return; if(q.toLowerCase().startsWith("play ")||q.toLowerCase().startsWith("play-")||q.toLowerCase().includes("play music")){document.getElementById('musicInput').value=q.replace(/play/i,"").trim(); inp.value=""; playMusic(); return;} var box=document.getElementById('chat'); box.innerHTML+='<div class="msg user">'+q+'</div>'; var loadingDiv=document.createElement('div'); loadingDiv.className='msg ai'; loadingDiv.innerText='👑 OGA dey think...'; box.appendChild(loadingDiv); box.scrollTop=box.scrollHeight; inp.value=""; try{var res=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q:q,lang:lang})}); var data=await res.json(); loadingDiv.remove(); lastAI=data.reply||"Sorry, OGA get error."; var aiDiv=document.createElement('div'); aiDiv.className='msg ai'; aiDiv.innerText='👑 '+lastAI; aiDiv.dataset.text=lastAI; box.appendChild(aiDiv); box.scrollTop=box.scrollHeight; speakLast(aiDiv);}catch(e){loadingDiv.remove(); box.innerHTML+='<div class="msg ai">Error! Check internet.</div>';}}
+let voices=[]; function loadVoices(){voices=speechSynthesis.getVoices();} speechSynthesis.onvoiceschanged=loadVoices; loadVoices();
+function speakLast(targetDiv){if(lastAI=="") return; var lang=document.getElementById('lang').value; if(['french','spanish','arabic','chinese','portuguese','german','hausa'].includes(lang)){var tl={french:'fr',spanish:'es',arabic:'ar',chinese:'zh-CN',portuguese:'pt',german:'de',hausa:'ha'}[lang]||'en'; var audio=new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=gtx&q="+encodeURIComponent(lastAI.substring(0,200))+"&tl="+tl); audio.play(); return;} speakWordByWord(targetDiv);}
+function speakWordByWord(targetDiv){speechSynthesis.cancel(); isSpeaking=true; var text=lastAI; var words=text.split(/\s+/); var i=0; var rate=getRate(); var pause=getPause(); var pitch=getPitch(); var divToHighlight=targetDiv; if(!divToHighlight){var all=document.querySelectorAll('.msg.ai'); divToHighlight=all[all.length-1];} function showHighlight(){if(!divToHighlight) return; var highlighted=words.map((w,idx)=> idx===i ? '<span class="word-highlight">'+w+'</span>' : w).join(' '); divToHighlight.innerHTML='👑 '+highlighted+'<br><button onclick="speakWordByWordAgain(this)" style="background:#FCD116;border:none;padding:5px 10px;border-radius:20px;margin-top:6px;font-weight:bold">🔊 Hear Again Word by Word</button>'; divToHighlight.dataset.text=text;} function next(){if(!isSpeaking||i>=words.length){isSpeaking=false; return;} showHighlight(); var u=new SpeechSynthesisUtterance(words[i]); u.lang='en-GH'; u.rate=rate; u.pitch=pitch; u.volume=1; var found=voices.find(v=>v.lang.toLowerCase().includes('en-gh'))||voices.find(v=>v.lang.toLowerCase().startsWith('en')); if(found) u.voice=found; u.onend=()=>{i++; setTimeout(next,pause);}; u.onerror=()=>{i++; setTimeout(next,pause);}; speechSynthesis.speak(u);} next();}
+function speakWordByWordAgain(btn){var div=btn.closest('.msg'); lastAI=div.dataset.text||lastAI; speakWordByWord(div);}
+</script>
+</body>
+</html>
